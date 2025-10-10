@@ -1,0 +1,59 @@
+import cv2
+import sounddevice as sd
+from scipy.io.wavfile import write
+import threading
+import tkinter as tk
+
+# --------- Audio Recording ---------
+def start_audio_recording():
+    try:
+        seconds = 5      # Duration
+        rate = 44100     # Sample rate
+        print("Recording audio...")
+        audio_data = sd.rec(int(seconds * rate), samplerate=rate, channels=2)
+        sd.wait()
+        write("audio_output.wav", rate, audio_data)
+        print("Audio saved as audio_output.wav")
+    except Exception as e:
+        print("Audio Error:", e)
+
+# --------- Video Capture ---------
+def start_video_capture():
+    cap = cv2.VideoCapture(0)
+    if not cap.isOpened():
+        print("Error: Cannot access webcam")
+        return
+
+    print("Webcam active... Press 'q' to stop.")
+    while True:
+        ret, frame = cap.read()
+        if not ret:
+            break
+
+        cv2.imshow("Camera Feed", frame)
+        if cv2.waitKey(1) & 0xFF == ord('q'):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
+
+# --------- GUI Setup ---------
+root = tk.Tk()
+root.title("Audio & Video Recorder")
+
+audio_btn = tk.Button(
+    root,
+    text="Record Audio",
+    command=lambda: threading.Thread(target=start_audio_recording).start()
+)
+
+video_btn = tk.Button(
+    root,
+    text="Open Webcam",
+    command=lambda: threading.Thread(target=start_video_capture).start()
+)
+
+audio_btn.pack(pady=10)
+video_btn.pack(pady=10)
+
+root.mainloop()
