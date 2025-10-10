@@ -1,0 +1,56 @@
+import tkinter as tk
+from tkinter import filedialog, scrolledtext
+from PIL import Image, ImageTk
+from playsound import playsound
+import threading
+
+def add_text_message():
+    message = input_field.get()
+    if message:
+        chat_area.insert(tk.END, f"You: {message}\n")
+        input_field.delete(0, tk.END)
+
+def upload_image():
+    file_path = filedialog.askopenfilename(
+        filetypes=[("Image Files", "*.jpg *.jpeg *.png")]
+    )
+    if file_path:
+        chat_area.insert(tk.END, f"You sent an image: {file_path}\n")
+        img_obj = Image.open(file_path)
+        img_obj.thumbnail((120, 120))
+        preview = ImageTk.PhotoImage(img_obj)
+        img_label = tk.Label(chat_container, image=preview)
+        img_label.image = preview
+        img_label.pack()
+        chat_area.yview(tk.END)
+
+def play_selected_audio():
+    file_path = filedialog.askopenfilename(
+        filetypes=[("Audio Files", "*.mp3 *.wav")]
+    )
+    if file_path:
+        chat_area.insert(tk.END, f"You sent an audio message: {file_path}\n")
+        threading.Thread(target=lambda: playsound(file_path)).start()
+        chat_area.yview(tk.END)
+
+root = tk.Tk()
+root.title("Chat with Media Support")
+root.geometry("420x520")
+
+chat_container = tk.Frame(root)
+chat_area = scrolledtext.ScrolledText(chat_container, wrap=tk.WORD, width=48, height=20)
+chat_area.pack()
+chat_container.pack(pady=10)
+
+input_field = tk.Entry(root, width=32)
+input_field.pack(side=tk.LEFT, padx=5)
+
+btn_send = tk.Button(root, text="Send Text", command=add_text_message)
+btn_img = tk.Button(root, text="Send Image", command=upload_image)
+btn_audio = tk.Button(root, text="Send Audio", command=play_selected_audio)
+
+btn_send.pack(side=tk.LEFT)
+btn_img.pack(side=tk.LEFT)
+btn_audio.pack(side=tk.LEFT)
+
+root.mainloop()
