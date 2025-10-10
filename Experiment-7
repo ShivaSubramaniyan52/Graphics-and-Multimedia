@@ -1,0 +1,61 @@
+import tkinter as tk
+from tkinter import filedialog
+from PIL import Image, ImageTk
+from playsound import playsound
+import cv2
+import threading
+
+
+def show_image():
+    try:
+        img = Image.open("sample_image.jpg")  
+        img = img.resize((300, 300))
+        img_display = ImageTk.PhotoImage(img)
+        image_label.config(image=img_display)
+        image_label.image = img_display
+    except Exception as e:
+        print("Error loading image:", e)
+
+
+def play_sound():
+    
+    try:
+        playsound("sample_audio.mp3") 
+    except Exception as e:
+        print("Error playing sound:", e)
+
+
+def play_video():
+    
+    try:
+        cap = cv2.VideoCapture("sample_video.mp4")  
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret:
+                break
+            cv2.imshow("Playing Video", frame)
+            if cv2.waitKey(20) & 0xFF == ord('q'):
+                break
+        cap.release()
+        cv2.destroyAllWindows()
+    except Exception as e:
+        print("Error playing video:", e)
+
+
+
+
+root = tk.Tk()
+root.title("Mini Multimedia Player")
+
+
+btn_show_img = tk.Button(root, text="Display Image", command=show_image)
+btn_play_audio = tk.Button(root, text="Play Audio", command=lambda: threading.Thread(target=play_sound).start())
+btn_play_video = tk.Button(root, text="Play Video", command=lambda: threading.Thread(target=play_video).start())
+
+image_label = tk.Label(root)
+image_label.pack(pady=10)
+btn_show_img.pack(pady=5)
+btn_play_audio.pack(pady=5)
+btn_play_video.pack(pady=5)
+
+root.mainloop()
